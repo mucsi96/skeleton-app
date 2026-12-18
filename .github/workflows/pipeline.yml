@@ -247,7 +247,7 @@ jobs:
       # Tag the commit whose versioned image was published, even if main has advanced.
       - name: Create release
         if: steps.get_next_version.outputs.hasNextVersion == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.get_next_version.outputs.tag }}
           target_commitish: ${{ github.sha }}
@@ -287,7 +287,7 @@ jobs:
 
       - name: Create release
         if: steps.get_next_version.outputs.hasNextVersion == 'true'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.get_next_version.outputs.tag }}
           target_commitish: ${{ github.sha }}
