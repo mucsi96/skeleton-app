@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 public class GreetingController {
   private final GreetingService greetingService;
 
-  @GetMapping("/greeting")
+  @GetMapping("/api/greeting")
   @PreAuthorize("hasAuthority('APPROLE_readGreetings')")
   public GreetingResponse getGreeting() {
     return greetingService.getGreeting();

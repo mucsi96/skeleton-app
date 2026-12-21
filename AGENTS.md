@@ -133,6 +133,26 @@ cd test && npx playwright test --ui  # Interactive test runner
 
 - `GET /api/greeting` - AI-powered greeting (authenticated)
 
+### Backend API routing contract
+
+- The `spring-app` chart (38.0.0+) routes only `PathPrefix /api` to port 8080,
+  with no rewrite. Do not set `basePath` or `springActuatorPort` (the chart
+  rejects them) and do not set `server.servlet.context-path`.
+- Write the `/api` prefix explicitly in every public controller mapping, as a
+  plain string literal: the class-level `@RequestMapping("/api/...")`, or each
+  method mapping when there is none (`@GetMapping("/api/greeting")`). Do not add
+  a central prefix (`PathMatchConfigurer.addPathPrefix`, shared constants).
+  The error page and Actuator stay at the root, outside `/api`.
+- Actuator shares port 8080 at `/actuator`, outside `/api`, so the Gateway never
+  exposes it. Do not reintroduce `management.server.port`: the AOT build bakes in
+  whether management gets its own context, so a port set only at runtime would
+  silently contradict the wiring the image was built with.
+  Keep `management.endpoint.health.probes.enabled: true` and the Security
+  `permitAll` for `/actuator/**`; the probes call
+  `/actuator/health/liveness` and `/actuator/health/readiness`.
+- Local/test configs mirror production: Traefik forwards `/api` unchanged to the
+  server port, and pod probes call `/actuator/health/readiness` on that port.
+
 ## Data Model
 
 - **greetings** - Stores name and message used for AI greeting generation

@@ -104,6 +104,23 @@ This repository publishes a diff of the last 2 weeks of changes to GitHub Pages.
 
 The pages build runs on every push to main, weekly on Monday, and on manual dispatch.
 
+## Backend API routing
+
+The `spring-app` chart (38.0.0+) routes only `PathPrefix /api` to the server's
+single port 8080 and does not rewrite the path. The server therefore serves its
+public endpoints under `/api` itself: every controller writes the `/api`
+prefix explicitly in its mapping (for example `@GetMapping("/api/greeting")`).
+There is no central path-prefix configuration, no `server.servlet.context-path`,
+no `basePath` chart value and no separate actuator port.
+
+Actuator runs on the application port at `/actuator`, outside `/api`. The
+Gateway never forwards it, so it is reachable only from inside the cluster or
+pod. The kubelet probes call `/actuator/health/liveness` and
+`/actuator/health/readiness` (`management.endpoint.health.probes.enabled`), and
+Spring Security permits `/actuator/**` without a token. The test pod mirrors
+this: Traefik forwards `/api` unchanged to the server, and the pod's probe calls
+`/actuator/health/readiness` on the server port.
+
 ## Port Mapping
 
 All host-exposed ports use the **xx50–xx59** range for their last two digits to avoid clashes with other local projects.
@@ -119,7 +136,6 @@ All host-exposed ports use the **xx50–xx59** range for their last two digits t
 | 8054 | Spring Boot server   | Test pod (internal, behind Traefik) |
 | 8150 | Traefik (web)        | Test pod                            |
 | 8151 | Traefik (admin)      | Test pod                            |
-| 8152 | Spring Actuator      | Local dev & test                    |
 
 ## Development Environment
 
