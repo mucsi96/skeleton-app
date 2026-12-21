@@ -178,18 +178,7 @@
               <!-- AOT processing refreshes the application context at build
                    time, so every placeholder an auto-configuration condition
                    reads has to resolve, and the Key Vault property source has
-                   to be off so the build never reaches out to Azure. The
-                   actuator port is a build-time-only stand-in: it is not baked
-                   into the image, but the conditions it makes match are, so it
-                   has to make the same conditions match as the real value does
-                   at runtime. Here that condition is whether the management
-                   endpoints get a context of their own, which is decided by
-                   the actuator port differing from the server port - not by
-                   either number. So this value never has to equal the one
-                   test-pod.yaml or the Helm release sets; it only has to stay
-                   different from the server port, as they are. Running the two
-                   on one port at runtime would contradict what the image was
-                   built for, and silently: the wiring is already fixed. A new
+                   to be off so the build never reaches out to Azure. A new
                    required environment placeholder read by a condition means
                    adding it here too - the build fails with "Could not resolve
                    placeholder" when one is missing.
@@ -198,7 +187,6 @@
                    here. -->
               <systemPropertyVariables>
                 <spring.cloud.azure.keyvault.secret.property-source-enabled>false</spring.cloud.azure.keyvault.secret.property-source-enabled>
-                <SPRING_ACTUATOR_PORT>8152</SPRING_ACTUATOR_PORT>
               </systemPropertyVariables>
             </configuration>
           </execution>

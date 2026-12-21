@@ -37,11 +37,9 @@ spring:
           model: claude-sonnet-4-6
 server:
   forward-headers-strategy: framework
-  servlet:
-    context-path: /api
+# Actuator shares the application port and lives at /actuator, outside the
+# public /api prefix, so only the kubelet probes and in-cluster callers reach it.
 management:
-  server:
-    port: ${SPRING_ACTUATOR_PORT}
   endpoints:
     web:
       exposure:

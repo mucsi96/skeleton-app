@@ -46,6 +46,8 @@ public class SecurityConfiguration {
 
         http.authorizeHttpRequests(requests -> requests
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                // Actuator shares port 8080 with the API but sits outside /api, so the
+                // public route never reaches it; the kubelet probes call it unauthenticated.
                 .requestMatchers("/actuator/**").permitAll()
                 .anyRequest().hasAuthority("SCOPE_api-access"));
 

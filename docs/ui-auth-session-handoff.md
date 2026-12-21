@@ -63,7 +63,8 @@ before creating a PR; do not merge its whole history blindly.
 4. **Client chart always owns SPA routing**, document auth and optional config
    injection. UI base path is fixed `/`; deeply nested React/Angular history URLs
    internally request `/index.html` without changing the browser URL. Assets are
-   public, missing files 404. API chart prefixes such as `/api` remain configurable.
+   public, missing files 404. Backend API charts always route `PathPrefix /api`
+   without rewriting; the application serves its endpoints under `/api` itself.
 5. nginx serves files only. Public runtime configuration is injected before the
    application starts using pinned `github.com/traefik/plugin-rewritebody` v0.3.1:
 
